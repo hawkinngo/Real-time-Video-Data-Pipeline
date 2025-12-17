@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% for camera in cameras %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+
+    <a href="/camera/{{ camera.id }}"
+        class="block bg-panel rounded-xl overflow-hidden hover:ring-2 ring-blue-500 transition group">
+        <div class="aspect-video bg-black flex items-center justify-center relative">
+            <span class="text-4xl group-hover:scale-110 transition">📷</span>
+            <div class="absolute top-2 left-2 bg-red-600 text-xs px-2 rounded">LIVE</div>
+        </div>
+        <div class="p-4">
+            <h3 class="font-bold text-lg">Cổng Trước (Cam 1)</h3>
+            <p class="text-gray-500 text-sm">Đang ghi hình • 1080p</p>
+        </div>
+    </a>
+
+</div>
+
+{% endfor %}
+
+{% endblock %}
+
+
+{% block script %}
+<script>
+    {    // Khi bắt đầu request -> hiện thanh loading
+        document.body.addEventListener('htmx:beforeRequest', function () {
+            NProgress.start();
+        });
+        // Khi request xong -> tắt thanh loading
+        document.body.addEventListener('htmx:afterRequest', function () {
+            NProgress.done();
+        });
+    }
+</script>
+{% endblock %}

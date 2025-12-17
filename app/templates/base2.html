@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSI NVR</title>
+    
+    <script src="{{ url_for('static', filename='js/tailwind.js') }}?v={{ range(1, 10000) | random }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}?v={{ range(1, 10000) | random }}"></script>
+    
+    <script src="{{ url_for('static', filename='js/htmx-1.9.10.min.js') }}?v={{ range(1, 10000) | random }}"></script>
+    
+    <script src="{{ url_for('static', filename='js/nprogress-0.2.0.js') }}?v={{ range(1, 10000) | random }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style/nprogress-0.2.0.css') }}?v={{ range(1, 10000) | random }}" />
+
+    <script src="{{ url_for('static', filename='js/socket.io-4.0.1.js') }}?v={{ range(1, 10000) | random }}"></script>
+
+    <style>
+        /* Chỉnh màu thanh loading cho hợp theme */
+        #nprogress .bar { background: #00ff00 !important; height: 3px !important; }
+    </style>
+    <!-- <script>
+        var socket = io();
+    </script> -->
+</head>
+<body class="bg-nvr text-gray-200 font-sans h-screen flex flex-col" hx-boost="true">
+
+    <header class="bg-panel border-b border-gray-700 p-4 shadow-lg z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="/" class="flex items-center space-x-3 cursor-pointer hover:opacity-80 transition">
+                <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">📷</div>
+                <h1 class="text-xl font-bold">MSI <span class="text-blue-500">NVR</span></h1>
+            </a>
+            <nav class="space-x-4 text-sm font-medium">
+                <a href="/" class="hover:text-white transition">Dashboard</a>
+                <a href="/cam/1" class="hover:text-white transition">Cam 01</a>
+                <a href="/settings" class="hover:text-white transition">Cài đặt</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" class="flex-grow container mx-auto p-6 fade-in">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="text-center p-4 text-gray-600 text-xs">
+        System: MSI Cubi NUC 1M
+    </footer>
+
+    {% block script %}{% endblock %}
+</body>
+</html>

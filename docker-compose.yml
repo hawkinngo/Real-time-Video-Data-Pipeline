@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  # 1. Streaming Server (Trái tim hệ thống)
+  go2rtc:
+    image: alexxit/go2rtc
+    container_name: nvr_stream
+    network_mode: host  # Dùng mạng máy chủ để dễ bắt RTSP và Discovery
+    volumes:
+      - ./go2rtc.yaml:/config/go2rtc.yaml
+    restart: unless-stopped
+
+  # 2. Web App & Logic (Bộ não)
+  webapp:
+    build: ./app
+    container_name: nvr_webapp
+    network_mode: host
+    environment:
+      - FLASK_ENV=production
+    volumes:
+      - ./app:/app       # Mount code để sửa không cần rebuild (Dev mode)
+      - ./.env:/app/.env # Load biến môi trường
+    depends_on:
+      - go2rtc
+    restart: unless-stopped

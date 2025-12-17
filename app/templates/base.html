@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Home NVR</title>
+    
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        body { margin: 0; background: #121212; color: white; font-family: sans-serif; }
+        /* Ẩn thanh cuộn cho giống App */
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+    <script>
+        function getStreamUrl(streamName) {
+            const host = window.location.hostname;
+            // Go2RTC chạy port 1984
+            return `http://${host}:1984/stream.html?src=${streamName}&mode=mse`;
+        }
+    </script>
+
+
+    <div id="content">
+        {% block content %}{% endblock %}
+    </div>
+
+
+</body>
+</html>
