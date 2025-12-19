@@ -7,7 +7,7 @@ services:
     container_name: nvr_stream
     network_mode: host  # Dùng mạng máy chủ để dễ bắt RTSP và Discovery
     volumes:
-      - ./go2rtc.yaml:/config/go2rtc.yaml
+      - ./app/go2rtc.yaml:/config/go2rtc.yaml
     restart: unless-stopped
 
   # 2. Web App & Logic (Bộ não)

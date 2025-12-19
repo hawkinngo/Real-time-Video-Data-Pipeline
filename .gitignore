@@ -260,3 +260,11 @@ poetry.toml
 pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python,flask
+
+
+# Ignore same yaml config
+go2rtc.yaml
+app.py
+
+# Ignore subfolders and files in recordings
+!recordings/
