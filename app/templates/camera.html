@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="flex flex-col items-center animate-fade-in-up">
+<div id="content" class="flex flex-col items-center animate-fade-in-up">
     <div class="w-full max-w-5xl mb-4 text-sm text-gray-500">
         <a href="/" class="hover:text-blue-400">Dashboard</a> / <span class="text-white">Camera {{ cam_id }}</span>
     </div>
@@ -10,7 +10,7 @@
         class="relative w-full max-w-5xl bg-black rounded-xl shadow-2xl overflow-hidden border border-gray-700 aspect-video">
         <!-- <img id="img_{{ id }}" class="w-full h-full object-contain" src="" alt="Loading stream..."> -->
 
-        <canvas id="canvas_{{ id }}" style="width: 100%; display: block;"></canvas>
+        <iframe id="iframe_detail" src="" style="width: 100%; height: 100%; border: none;"></iframe>
 
         <div class="absolute top-4 left-4 text-white font-mono bg-black/50 px-2 rounded">
             CAM-{{ id }} | REC
@@ -28,144 +28,8 @@
 {% block script %}
 <script>
     {
-        var socket = io()
-        socket.offAny()
-
-        // Biến lưu trữ frame
-        var pending_frames = {}
-
-        // Biến kiểm soát vòng lặp vẽ
-        var animation_frame_id = null
-
-        // Danh sách camera
-        var camera_list = [{% for camera in cameras %} "{{ camera.id }}", {% endfor %}]
-
-        // Kết nối socket
-        socket.on("connect", () => {
-            console.log("Socket connected!!!");
-            
-            camera_list.forEach(camera_id => (camera_id == "{{ id }}")? socket.emit("join_camera_hd", { camera_id: camera_id }):null)
-        })
-
-        // Nhận thông tin camera
-        socket.on("video_frame_hd", (msg) => {
-            console.log(msg)
-            pending_frames[msg.id] = msg.image;
-        })
-
-        // Vòng lặp sẽ hình
-        const renderLoop = () => {
-
-            for ([camera_id, image_data] of Object.entries(pending_frames)) {
-                const canvas = document.getElementById(`canvas_${camera_id}`);
-                // const img = document.getElementById(`img_${camera_id}`);
-                if (canvas && image_data) {
-                    console.log(canvas);
-                    
-                    const blob = new Blob([image_data], { type: "image/jpeg" })
-                    // const url = URL.createObjectURL(blob)
-
-                    // const old_url = img.src
-                    // if (old_url && old_url.startsWith('blob:')) {
-                    //     URL.revokeObjectURL(old_url)
-                    // }
-
-                    // img.src = url
-
-                    createImageBitmap(blob).then(bitmap => {
-                        
-                        if(canvas.width !== bitmap.width) {
-                            canvas.width = bitmap.width;
-                            canvas.height = bitmap.height;
-                        }
-
-                        const ctx = canvas.getContext("2d");
-                        ctx.drawImage(bitmap, 0, 0);
-
-                        bitmap.close()
-                    }).catch(err => {
-                        console.log("Lỗi vẽ hình: ", err);
-                    })
-
-                    delete pending_frames[camera_id]
-                }
-            }
-
-            animation_frame_id = requestAnimationFrame(renderLoop)
-        }
-
-        requestAnimationFrame(renderLoop)
-
-
-        // Dọn dẹp data
-        const clearup_camera = () => {
-            console.log("Clear data Camera...");
-
-            // Dừng vòng lặp
-            if (animation_frame_id) {
-                cancelAnimationFrame(animation_frame_id);
-            }
-
-            // Ngắt kết nối socket
-            camera_list.forEach(camera_id => socket.emit("leave_camera_hd", { camera_id: camera_id }))
-            socket.off("video_frame_hd");
-            socket.disconnect();
-
-            // Xóa Blob RAM
-            for (const key in pending_frames) delete pending_frames[key];
-        }
-
-
-        // Bắt sự kiện HTMX hoán đổi nội dung để chạy cleanup
-        document.body.addEventListener('htmx:beforeSwap', function(evt) {
-            // Chỉ chạy khi nội dung cũ là trang camera
-            if (document.getElementById("img_{{ id }}")) {
-                clearup_camera();
-                // Gỡ event listener chính nó để không bị duplicate lần sau
-                document.body.removeEventListener('htmx:beforeSwap', arguments.callee);
-            }
-        });
-
         
-        // Onclick b2h
-        document.getElementById("b2h").onclick = () => {
-            console.log("Back to home!!!");
-            clearup_camera()
-        }
-
-
-        // 1. Dọn dẹp mạnh tay mỗi 60 giây (Garbage Collection thủ công)
-        // setInterval(() => {
-        //     console.log("♻️ Chạy dọn dẹp định kỳ...");
-            
-        //     // Duyệt qua tất cả thẻ img camera
-        //     camera_list.forEach(id => {
-        //         const img = document.getElementById(`canvas_${id}`);
-        //         // Nếu ảnh đang dùng Blob, thử gỡ ra gán lại để kích hoạt bộ dọn rác browser
-        //         if (img && img.src && img.src.startsWith('blob:')) {
-        //             const currentSrc = img.src;
-        //             // Mẹo: Gán tạm về rỗng rồi gán lại (blink cực nhanh mắt không thấy)
-        //             // Giúp browser biết là URL cũ đã "chết" hẳn
-        //             // img.src = ''; 
-        //             // img.src = currentSrc; 
-                    
-        //             // Tuy nhiên, cách tốt nhất vẫn là đảm bảo renderLoop có dòng URL.revokeObjectURL(oldUrl)
-        //             // Nếu renderLoop đã có rồi thì không cần làm gì thêm ở đây.
-        //         }
-        //     });
-            
-        //     // Xóa sạch mảng pendingFrames đề phòng bị tắc nghẽn
-        //     for (const key in pending_frames) delete pending_frames[key];
-            
-        // }, 30000); // 60000ms = 1 phút
-
-        // // 2. (Tùy chọn) Tự động Reload trang sau 30 phút để reset RAM hoàn toàn
-        // // Đây là giải pháp "củ chuối" nhưng hiệu quả nhất cho hệ thống treo tường 24/7
-        // setTimeout(() => {
-        //     console.log("🔄 Reload trang để làm mới RAM...");
-        //     window.location.reload();
-        // }, 30 * 60 * 1000); // 30 phút
-            
+        document.getElementById('iframe_detail').src = getStreamUrl('{{ cam.id }}_main');
     }
 </script>
 {% endblock %}

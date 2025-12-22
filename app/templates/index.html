@@ -5,8 +5,8 @@
     {% for cam in cameras %}
     <div class="cam-box" style="position: relative; aspect-ratio: 16/9; background: #000; border-radius: 8px; overflow: hidden;">
         
-        <a hx-get="/camera/{{ cam.id }}" 
-           hx-target="#content" 
+
+        <a href="/camera/{{ cam.id }}"
            hx-push-url="true"
            style="display: block; width: 100%; height: 100%;">
             
@@ -17,14 +17,28 @@
             </iframe>
             
             <div style="position: absolute; bottom: 5px; left: 5px; font-size: 12px; background: rgba(0,0,0,0.5); padding: 2px 5px;">
-                {{ cam.name }}
+                {{ cam.name }} 
             </div>
         </a>
     </div>
 
-    <script>
-        document.getElementById('iframe_{{ cam.id }}').src = getStreamUrl('{{ cam.id }}_sub');
-    </script>
+
+
     {% endfor %}
 </div>
+{% endblock %}
+
+{% block script %}
+    <script>
+        {
+            var cameras = [{% for cam in cameras %} "{{ cam.id }}" , {% endfor %}]
+            console.log(cameras);
+            
+            for (cam of cameras) {
+                var getIFrame = document.getElementById(`iframe_${cam}`)
+                
+                getIFrame.src = getStreamUrl(`${cam}_sub`);
+            }
+        }
+    </script>
 {% endblock %}
