@@ -54,7 +54,7 @@ def camera_detail(cam_id):
     """Trang chi tiết: Hiển thị Full View (Main stream)"""
     # Tìm tên cam
     cam = next((c for c in CAMERAS if c["id"] == cam_id), None)
-    return render_template('camera_detail.html', cam=cam)
+    return render_template('camera.html', cam=cam)
 
 # --- PWA Configuration ---
 @app.route('/manifest.json')
